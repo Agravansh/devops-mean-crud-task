@@ -1,27 +1,22 @@
-# frontend/Dockerfile
-
-# ---- build stage ----
+# frontend/Dockerfile (Option A)
 FROM node:18-alpine AS build
 WORKDIR /app
 
-# copy package files and install
+# install dependencies
 COPY package*.json ./
 RUN npm ci
 
-# copy source and build
+# copy source
 COPY . .
-# build in production mode; adjust base-href if required
-RUN npm run build -- --output-path=dist --prod
 
-# ---- runtime stage ----
+# build Angular 15 to /app/dist (no project-name folder)
+RUN npm run build -- --configuration production --output-path=dist
+
+# runtime stage
 FROM nginx:stable-alpine
-# Remove default nginx static files
 RUN rm -rf /usr/share/nginx/html/*
-# Copy built angular files to nginx html dir
+# copy build output (now at /app/dist/)
 COPY --from=build /app/dist/ /usr/share/nginx/html/
-
-# Optional: copy custom nginx config (if you need SPA routing)
-# COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
