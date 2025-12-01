@@ -14,6 +14,7 @@ RUN npm run build -- --configuration production --output-path=dist
 
 # runtime stage
 FROM nginx:stable-alpine
+# Remove default nginx static files
 RUN rm -rf /usr/share/nginx/html/*
 # copy build output (now at /app/dist/)
 COPY --from=build /app/dist/ /usr/share/nginx/html/
